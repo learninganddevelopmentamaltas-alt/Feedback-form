@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Performance & Cultural Integration Assessment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .form-container {
+            max-width: 800px;
+            background: #ffffff;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .question-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #34495e;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        .signature-section {
+            margin-top: 30px;
+        }
+        .signature-pad-container {
+            border: 2px dashed #bdc3c7;
+            border-radius: 4px;
+            background-color: #fafafa;
+            position: relative;
+            width: 100%;
+            height: 150px;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .btn-container {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-clear {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-clear:hover {
+            background-color: #c0392b;
+        }
+        .btn-print {
+            background-color: #2ecc71;
+            color: white;
+            display: block;
+            width: 100%;
+            margin-top: 40px;
+            font-size: 16px;
+            padding: 15px;
+        }
+        .btn-print:hover {
+            background-color: #27ae60;
+        }
+
+        /* Print Styling: Optimizes layout for paper and hides buttons */
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            .form-container {
+                box-shadow: none;
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+            button, .btn-container {
+                display: none !important;
+            }
+            textarea {
+                border: none;
+                border-bottom: 1px solid #000;
+                resize: none;
+                height: auto;
+                padding: 5px 0;
+            }
+            .signature-pad-container {
+                border: none;
+                border-bottom: 1px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Employee Evaluation & Integration Assessment</h2>
+    
+    <form id="digitalForm">
+        <!-- Question 1 -->
+        <div class="question-group">
+            <label for="q1">1. How well are they blending into the team dynamic and company culture?</label>
+            <textarea id="q1" placeholder="Type your detailed response here..."></textarea>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="question-group">
+            <label for="q2">2. Are they becoming self-sufficient, or do they require constant supervision?</label>
+            <textarea id="q2" placeholder="Type your detailed response here..."></textarea>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="question-group">
+            <label for="q3">3. What can HR or leadership do to set this person up for long-term success?</label>
+            <textarea id="q3" placeholder="Type your detailed response here..."></textarea>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="question-group">
+            <label for="q4">4. Based on what you've observed so far, do you see long-term potential for this person to grow and take on greater responsibilities within the department?</label>
+            <textarea id="q4" placeholder="Type your detailed response here..."></textarea>
+        </div>
+
+        <!-- Signature Section -->
+        <div class="signature-section">
+            <label>Digital Signature:</label>
+            <div class="signature-pad-container">
+                <canvas id="signaturePad"></canvas>
+            </div>
+            <div class="btn-container">
+                <button type="button" class="btn-clear" id="clearBtn">Clear Signature</button>
+            </div>
+        </div>
+
+        <!-- Print Button -->
+        <button type="button" class="btn-print" onclick="window.print()">Print Form</button>
+    </form>
+</div>
+
+<script>
+    // Setup and logic for the digital signature canvas
+    const canvas = document.getElementById('signaturePad');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+
+    function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function getPosition(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        return {
+            x: clientX - rect.left,
+            y: clientY - rect.top
+        };
+    }
+
+    function startDrawing(e) {
+        isDrawing = true;
+        const pos = getPosition(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        e.preventDefault();
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        const pos = getPosition(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        e.preventDefault();
+    }
+
+    function stopDrawing() {
+        isDrawing = false;
+    }
+
+    // Mouse Events
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseleave', stopDrawing);
+
+    // Touch Events for Mobile / Tablets
+    canvas.addEventListener('touchstart', startDrawing);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', stopDrawing);
+
+    // Clear Button Logic
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+</script>
+
+</body>
+</html>
